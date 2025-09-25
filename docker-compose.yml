@@ -1,0 +1,47 @@
+version: "3.8"
+
+services:
+  redis:
+    image: redis:7
+    restart: unless-stopped
+
+  api:
+    build: ./api
+    ports:
+      - "3000:3000"
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    depends_on:
+      - redis
+
+  worker:
+    build: ./worker
+    image: myapp/worker:latest   # đặt tên image rõ ràng
+    deploy:
+      replicas: 1
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - CONCURENCY=10000
+    depends_on:
+      - redis
+
+  autoscaler:
+    build: ./autoscaler
+    restart: unless-stopped
+    environment:
+      - WORKER_IMAGE=myapp/worker:latest   # phải trùng tên image
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+      - CONCURENCY=10000
+      - MIN_REPLICAS=1
+      - MAX_REPLICAS=5
+      - SCALE_UP_QUEUE_THRESHOLD=5
+      - SCALE_DOWN_QUEUE_THRESHOLD=1
+      - POLLING_INTERVAL_SECONDS=10
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      - redis
+      - worker

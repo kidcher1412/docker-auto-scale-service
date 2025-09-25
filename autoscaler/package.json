@@ -1,0 +1,16 @@
+{
+  "name": "autoscaler",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "autoscaler.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "bullmq": "^5.58.7",
+    "dockerode": "^4.0.8"
+  }
+}
